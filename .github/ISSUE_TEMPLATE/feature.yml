@@ -21,8 +21,8 @@ body:
   - type: textarea
     id: rules
     attributes:
-      label: Rules and security boundary
-      description: Domain rules, validation, ownership, roles and private data.
+      label: Rules, privacy and security boundary
+      description: Domain rules, validation, accounts/ownership, permissions, exported components and private data.
     validations:
       required: true
   - type: textarea
@@ -31,29 +31,30 @@ body:
       label: Acceptance criteria
       description: Write observable criteria, ideally Given/When/Then.
       placeholder: |
-        - [ ] Given an authenticated owner, when valid data is saved, then the owner can read it back.
-        - [ ] Given a user outside the ownership boundary, when the resource is requested, then access is denied.
+        - [ ] Given valid input, when the user completes the flow, then the expected state is visible.
+        - [ ] Given offline/error/denied access, when the flow cannot complete, then the user gets a safe recovery path.
     validations:
       required: true
   - type: textarea
     id: ux
     attributes:
       label: UX and accessibility
-      description: Loading, empty, error, success, mobile at 320px, keyboard and touch targets.
+      description: Loading, empty, error, success, compact/expanded layouts, dark theme, font scale, TalkBack, focus and touch targets.
   - type: textarea
     id: contracts
     attributes:
-      label: API, data and migration
-      description: Expected contracts, data model, backward compatibility and migration needs.
+      label: Data, API and migration
+      description: Domain contracts, local/remote data, offline behavior, backward compatibility and Room/DataStore migration needs.
   - type: textarea
     id: verification
     attributes:
       label: Test and verification
       placeholder: |
         - [ ] Domain and use-case tests
-        - [ ] Validation, not-found and denied-access tests
-        - [ ] Frontend loading, empty, error and success states
-        - [ ] Production builds
+        - [ ] Repository and ViewModel state tests
+        - [ ] Compose loading, empty, error and success states
+        - [ ] Instrumented test for Android integration when required
+        - [ ] Static analysis plus debug and release builds
     validations:
       required: true
   - type: textarea

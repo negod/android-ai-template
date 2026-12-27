@@ -1,12 +1,5 @@
-# Claude Instructions
+# Claude entry point
 
-Read and follow [`docs/ai-instructions.md`](docs/ai-instructions.md) before changing code in this repository.
+Before changing anything, read and follow [`docs/ai-instructions.md`](docs/ai-instructions.md). For issue, branch, and worktree handling, also read [`docs/work-items.md`](docs/work-items.md).
 
-## Operational Notes
-
-- Start with `git status --short`.
-- Prefer `rg` and `rg --files` for discovery.
-- Do not revert unrelated user changes.
-- Use `apply_patch` for manual edits.
-- Keep backend dependencies pointing inward: `infrastructure -> application -> domain`.
-- Update docs whenever behavior, setup, API contracts, schema, or deployment changes.
+Start with `git status --short`, `git branch --show-current`, and `git worktree list`. The shared documents are the source of truth; do not create a separate Claude-only workflow.

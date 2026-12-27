@@ -1,48 +1,31 @@
 # GitHub Actions
 
-CI and automatic merge for pull requests. Workflows live under
-`.github/workflows`.
+`ci.yml` runs for pull requests and pushes to `main`.
 
-## CI pipeline
-
-On pull requests and pushes to the main branch:
-
-| Job | Responsibility |
+| Check | Responsibility |
 |---|---|
-| `Backend` | Java 21, Maven cache, test and package with `mvn verify` |
-| `Frontend` | Node 22, clean npm installs, lint, test and build |
+| `Static analysis` | Android Lint, detekt, and ktlint |
+| `Unit tests` | JVM/Robolectric tests plus Kover XML/HTML reports |
+| `Build` | Debug APK and minified release APK |
+| `Device tests` | Compose instrumentation test on an API 35 build-managed emulator |
+| `Dependency review` | New vulnerable or incompatible dependencies on pull requests |
 
-The ruleset for `main` should require both jobs to pass and every review
-thread to be resolved. It should not require manual approvals.
+The jobs use JDK 17 and the checked-in Gradle wrapper. Test reports, lint output, coverage, and APKs are uploaded as artifacts where useful.
 
-Both jobs are gated on `github.event.repository.is_template == false`, so CI
-does not run against this template repository itself (it is marked as a
-GitHub template repository, and its placeholders and dependency versions are
-only meant to be exercised after a real project is copied from it). A repo
-created from the template is not itself flagged as a template, so CI runs
-normally there.
+Protect `main` with `Static analysis`, `Unit tests`, `Build`, and `Device tests`. Require conversation resolution. Keep the workflow job names stable or update the ruleset in the same change.
 
-## Copilot review and automatic merge
+## Copilot review and auto-merge
 
-GitHub's ruleset (`Automatic Copilot code review`, see "GitHub setup" in the
-root `README.md`) requests a Copilot review when a PR becomes `Ready for
-review` and after every new push. Drafts are not reviewed or merged.
+Enable automatic Copilot code review in the repository ruleset when the GitHub plan supports it. Copilot does not approve PRs, so the review gate is procedural: the author confirms a review ran after the latest push and resolves or answers every relevant thread.
 
-`auto-merge.yml` enables GitHub's built-in squash auto-merge once a non-draft
-PR carries the label `agent: claude` or `agent: codex`. GitHub only performs
-the actual merge once `Backend`, `Frontend` and the resolved-threads
-requirement are satisfied. No human approval or manual merge is needed.
+`auto-merge.yml` enables squash auto-merge for non-draft PRs carrying a supported `agent:*` label. GitHub performs the merge only after required checks and conversation-resolution rules pass. The workflow uses the short-lived `GITHUB_TOKEN` and does not need an AI API key.
 
-If Copilot leaves a relevant comment, the authoring agent must address it or
-reply with a rationale and resolve the thread. An unresolved thread blocks
-auto-merge. Failing CI also blocks merge and must be handled in the same PR
-worktree.
+## Dependency updates
 
-The workflow only uses the repository's short-lived `GITHUB_TOKEN`; no
-personal token or AI API key is needed.
+Dependabot checks Gradle and GitHub Actions weekly. Update the version catalog deliberately, read release notes for AGP/Kotlin/Compose changes, and run the full verification including the managed device before merging toolchain upgrades.
 
-## Future release flow
+Android Lint's network-backed "newer version" checks are disabled because a dependency release must not make an otherwise unchanged build fail. Dependabot is the tracked update signal; correctness, security, and API lint checks remain warnings-as-errors.
 
-Once a production target is chosen, merging to `main` should produce
-version-tagged artifacts, run a staging migration and smoke test, and use a
-documented rollback on failure.
+## Release workflow
+
+Add a separate, manually gated release workflow only after signing and store ownership are established. Use protected environments, minimum secret permissions, artifact provenance, and a staged Play rollout. Do not reuse pull-request workflows for production signing.

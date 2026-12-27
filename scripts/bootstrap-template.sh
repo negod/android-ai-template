@@ -5,83 +5,89 @@ usage() {
   cat <<'USAGE'
 Usage:
   scripts/bootstrap-template.sh \
-    --project-name "Customer Portal" \
-    --project-slug customer-portal \
-    --java-package se.backede.customerportal \
-    --db-name customer-portal
+    --app-name "My Android App" \
+    --project-slug my-android-app \
+    --application-id com.example.myapp
 USAGE
 }
 
-project_name=""
+app_name=""
 project_slug=""
-java_package=""
-db_name=""
+application_id=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --project-name)
-      project_name="${2:-}"
-      shift 2
-      ;;
-    --project-slug)
-      project_slug="${2:-}"
-      shift 2
-      ;;
-    --java-package)
-      java_package="${2:-}"
-      shift 2
-      ;;
-    --db-name)
-      db_name="${2:-}"
-      shift 2
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    *)
-      echo "Unknown argument: $1" >&2
-      usage
-      exit 1
-      ;;
+    --app-name) app_name="${2:-}"; shift 2 ;;
+    --project-slug) project_slug="${2:-}"; shift 2 ;;
+    --application-id) application_id="${2:-}"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown argument: $1" >&2; usage; exit 1 ;;
   esac
 done
 
-if [[ -z "$project_name" || -z "$project_slug" || -z "$java_package" || -z "$db_name" ]]; then
+if [[ -z "$app_name" || -z "$project_slug" || -z "$application_id" ]]; then
   usage
   exit 1
 fi
 
-java_package_path="${java_package//.//}"
-
-if [[ ! -d backend/src/main/java/_template ]]; then
-  echo "Expected backend/src/main/java/_template to exist. Run this from the repository root." >&2
+if [[ ! "$project_slug" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+  echo "Project slug must contain lowercase letters, digits, and hyphens." >&2
   exit 1
 fi
 
-mkdir -p "backend/src/main/java/$java_package_path"
-cp -R backend/src/main/java/_template/. "backend/src/main/java/$java_package_path/"
-rm -rf backend/src/main/java/_template
+if [[ ! "$application_id" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]]; then
+  echo "Application ID must be a lowercase reverse-domain identifier." >&2
+  exit 1
+fi
 
-while IFS= read -r file; do
-  perl -pi \
-    -e "s#__PROJECT_NAME__#${project_name}#g;" \
-    -e "s#__PROJECT_SLUG__#${project_slug}#g;" \
-    -e "s#__JAVA_PACKAGE__#${java_package}#g;" \
-    -e "s#__JAVA_PACKAGE_PATH__#${java_package_path}#g;" \
-    -e "s#__DB_NAME__#${db_name}#g;" \
-    -e "s#package _template#package ${java_package}#g;" \
-    -e "s#import _template#import ${java_package}#g;" \
-    "$file"
+if [[ ! -f settings.gradle.kts ]]; then
+  echo "Run this script from the repository root." >&2
+  exit 1
+fi
+
+package_path="${application_id//.//}"
+source_roots=(
+  app/src/main/kotlin
+  app/src/androidTest/kotlin
+  core/domain/src/main/kotlin
+  core/domain/src/test/kotlin
+  core/data/src/main/kotlin
+  core/data/src/test/kotlin
+  feature/home/src/main/kotlin
+  feature/home/src/test/kotlin
+)
+
+if [[ ! -d app/src/main/kotlin/com/example/template ]]; then
+  echo "The template package was not found. The repository may already be bootstrapped." >&2
+  exit 1
+fi
+
+for source_root in "${source_roots[@]}"; do
+  source_dir="$source_root/com/example/template"
+  [[ -d "$source_dir" ]] || continue
+  destination="$source_root/$package_path"
+  mkdir -p "$(dirname "$destination")"
+  mv "$source_dir" "$destination"
+  find "$source_root" -type d -empty -delete
+done
+
+export BOOTSTRAP_APP_NAME="$app_name"
+export BOOTSTRAP_PROJECT_SLUG="$project_slug"
+export BOOTSTRAP_APPLICATION_ID="$application_id"
+
+while IFS= read -r -d '' file; do
+  perl -pi -e '
+    s/Android App Template/$ENV{BOOTSTRAP_APP_NAME}/g;
+    s/android-app-template/$ENV{BOOTSTRAP_PROJECT_SLUG}/g;
+    s/com\.example\.template/$ENV{BOOTSTRAP_APPLICATION_ID}/g;
+  ' "$file"
 done < <(find . -type f \
+  \( -name '*.kt' -o -name '*.kts' -o -name '*.xml' -o -name '*.toml' -o \
+     -name '*.md' -o -name '*.yml' -o -name '*.yaml' -o -name '*.properties' -o \
+     -name '*.pro' \) \
   -not -path './.git/*' \
-  -not -path './frontend/node_modules/*' \
-  -not -path './frontend/dist/*' \
-  -not -path './frontend/playwright-report/*' \
-  -not -path './frontend/test-results/*' \
-  -not -path './backend/target/*' \
-  -not -path './mission-control/.state/*' \
-  -not -path './mission-control/node_modules/*')
+  -not -path '*/build/*' \
+  -not -path './.gradle/*' -print0)
 
-echo "Template bootstrapped for $project_name."
-echo "Next: npm install --prefix frontend && npm run build:backend && npm run build:frontend"
+echo "Template bootstrapped for $app_name ($application_id)."
+echo "Next: ./gradlew verify && ./gradlew :app:assembleRelease"

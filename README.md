@@ -1,194 +1,164 @@
-# AI Project Template
+# Native Android AI Project Template
 
-This repository is a full-stack starter intended to be copied into a new project and completed by an AI coding assistant or a developer.
+A buildable starter for a native Android app developed by humans and multiple AI coding assistants. It starts with Kotlin, Jetpack Compose, enforced module boundaries, a complete test ladder, CI, and one small vertical slice that proves the wiring.
 
-The stack is:
+## Included stack
 
-- Spring Boot 3, Java 21, Maven
-- PostgreSQL
-- Liquibase
-- React 18, Vite, TypeScript
-- Tailwind CSS
-- Vitest and React Testing Library
-- Playwright for E2E tests
-- [`mission-control/`](mission-control/README.md): a dashboard (and CLI) to
-  start, stop and restart Postgres/backend/frontend, run the E2E suite, and
-  open the app in your browser
+- Android Gradle Plugin 9.4 with built-in Kotlin for Android modules
+- Gradle 9.6 wrapper and Kotlin DSL
+- Java 17 toolchain and Android API 37
+- Jetpack Compose with Material 3 and lifecycle-aware state collection
+- Version catalog in `gradle/libs.versions.toml`
+- JUnit, coroutine test, Turbine, Robolectric, Compose UI test, Espresso, and Gradle build-managed devices
+- Android Lint, detekt, ktlint, and Kover coverage
+- GitHub Actions for analysis, tests, debug/release builds, dependency review, and emulator tests
+- Shared model-neutral instructions plus entry points for Codex, Claude, Gemini, Mistral, and Copilot
 
-It also ships the process that lets **Claude and ChatGPT (Codex) work the
-same repository in parallel** without stepping on each other: an
-Epic/Feature/Task/Bug issue workflow, a GitHub Project as the shared status
-board, isolated Git worktrees per issue, and a Copilot review gate with
-auto-merge. See [`docs/work-items.md`](docs/work-items.md) for the full
-model and [`docs/ai-instructions.md`](docs/ai-instructions.md) for the
-engineering rules every assistant reads first.
+The repository builds as-is with `com.example.template`. Bootstrap it once to apply your real app name, slug, package, and application ID.
 
-## First Setup
+## Prerequisites
 
-1. Rename project placeholders:
+- Android Studio with support for AGP 9.4
+- JDK 17 or newer to run Gradle (the project compiles to Java 17)
+- Android SDK Platform 37 and Build Tools 36.0.0
+- Git; Git Bash or WSL if using the Bash bootstrap script on Windows
 
-```text
-__PROJECT_NAME__        # display name, for example Customer Portal
-__PROJECT_SLUG__        # lowercase slug, for example customer-portal
-__JAVA_PACKAGE__        # Java package, for example se.backede.customerportal
-__JAVA_PACKAGE_PATH__   # Java path, for example se/backede/customerportal
-__DB_NAME__             # database name, for example customer-portal
-```
+No global Gradle installation is needed. The wrapper downloads the pinned version.
 
-Or run the bootstrap helper from the copied repository root:
+## Create an app from the template
+
+1. Create a repository from this GitHub template and clone it.
+2. Run one bootstrap command from the new repository root.
+
+macOS/Linux/Git Bash:
 
 ```bash
 scripts/bootstrap-template.sh \
-  --project-name "Customer Portal" \
-  --project-slug customer-portal \
-  --java-package se.backede.customerportal \
-  --db-name customer-portal
+  --app-name "My Android App" \
+  --project-slug my-android-app \
+  --application-id com.example.myapp
 ```
 
-2. Confirm no placeholders remain:
+Windows PowerShell:
+
+```powershell
+./scripts/bootstrap-template.ps1 `
+  -AppName "My Android App" `
+  -ProjectSlug my-android-app `
+  -ApplicationId com.example.myapp
+```
+
+3. Confirm the old template identity is gone.
 
 ```bash
-rg '__(PROJECT|JAVA|DB)_' --glob '!README.md'
+rg 'com[.]example[.]template|Android[ ]App[ ]Template|android[-]app[-]template' \
+  --glob '!scripts/bootstrap-template.*'
 ```
 
-3. Install frontend dependencies:
+4. Open the root directory in Android Studio, allow Gradle sync to finish, and run the `app` configuration.
+5. Run the local verification suite.
 
 ```bash
-npm install --prefix frontend
+./gradlew verify
+./gradlew :app:assembleRelease
 ```
 
-4. Open the mission control dashboard - buttons to start/stop/restart
-   Postgres, the backend and the frontend, view logs, and run E2E tests:
+On Windows, use `gradlew.bat` instead of `./gradlew`.
+
+## Everyday commands
 
 ```bash
-npm run mc:ui
+# Fast local checks
+./gradlew testAll
+./gradlew staticAnalysis
+./gradlew verify
+
+# Coverage
+./gradlew koverHtmlReport koverXmlReport koverVerify
+
+# App builds
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
+./gradlew :app:installDebug
+
+# Device tests
+./gradlew :app:connectedDebugAndroidTest
+./gradlew pixel2Api35DebugAndroidTest
+
+# Formatting (write mode)
+./gradlew ktlintFormat
 ```
 
-   Or start everything from the terminal and open the app in your browser
-   once it's ready:
+See [`docs/testing.md`](docs/testing.md) for what each layer proves and when a real device is required.
 
-```bash
-npm run mc:start -- --open
-```
-
-   Or start each service individually:
-
-```bash
-npm run dev:db
-npm run dev:backend
-npm run dev:frontend
-```
-
-5. (Optional, for E2E tests) Install Playwright's browser:
-
-```bash
-npx --prefix frontend playwright install --with-deps chromium
-```
-
-## Commands
-
-```bash
-npm run dev:db
-npm run dev:backend
-npm run dev:frontend
-npm run test:backend
-npm run test:frontend
-npm run test:e2e
-npm run build:backend
-npm run build:frontend
-
-# Dev orchestration (see mission-control/README.md)
-npm run mc:ui
-npm run mc:start [-- db|backend|frontend] [-- --open]
-npm run mc:stop [-- db|backend|frontend]
-npm run mc:restart [-- db|backend|frontend]
-npm run mc:status
-npm run mc -- logs backend -f
-npm run mc:e2e
-npm run mc:open
-```
-
-## Repository Layout
+## Repository layout
 
 ```text
 .
-|-- AGENTS.md                      # Codex/ChatGPT entry point
-|-- CLAUDE.md                      # Claude entry point
-|-- PROMPT-INIT.md                 # paste-in prompt to kick off a new project
-|-- .github/
-|   |-- ISSUE_TEMPLATE/            # Epic, Feature, Task, Bug forms
-|   |-- workflows/                 # ci.yml, auto-merge.yml
-|   `-- copilot-instructions.md
-|-- backend/
-|   |-- src/main/java/__JAVA_PACKAGE_PATH__/
-|   |   |-- domain/
-|   |   |-- application/
-|   |   |-- infrastructure/
-|   |   `-- shared/
-|   `-- src/main/resources/
-|       |-- application.yml
-|       |-- application-local.yml
-|       `-- db/changelog/
+|-- app/                           # Manifest, Activity, theme, composition root
+|-- core/
+|   |-- domain/                    # Pure Kotlin rules, use cases, repository ports
+|   `-- data/                      # Repository implementations and data mapping
+|-- feature/home/                  # Compose UI, UI state, ViewModel
+|-- config/                        # Static-analysis configuration
+|-- gradle/                        # Wrapper and version catalog
+|-- scripts/                       # Bash and PowerShell bootstrap helpers
 |-- docs/
-|   |-- ai-instructions.md         # canonical rules, read by every assistant
-|   |-- work-items.md              # Epic/Feature/Task/Bug + worktree + status model
-|   |-- github-actions.md
+|   |-- ai-instructions.md         # Canonical rules for every coding model
+|   |-- work-items.md              # Issues, worktrees, parallel agents, review
 |   |-- architecture.md
+|   |-- testing.md
 |   |-- deployment.md
-|   `-- testing.md
-|-- frontend/
-|   |-- e2e/                        # Playwright E2E specs
-|   |-- playwright.config.ts
-|   `-- src/
-|       |-- app/
-|       |-- pages/
-|       |-- features/
-|       `-- shared/
-|-- mission-control/                # dev orchestration dashboard + CLI (start/stop/restart/e2e)
-|-- docker-compose.yml
-`-- package.json
+|   `-- github-actions.md
+|-- AGENTS.md                      # Codex/OpenAI entry point
+|-- CLAUDE.md                      # Claude entry point
+|-- GEMINI.md                      # Gemini entry point
+|-- MISTRAL.md                     # Mistral entry point
+`-- PROMPT-INIT.md                 # Prompt for starting a new product
 ```
 
-## GitHub setup for parallel agents
+Dependency direction is enforced by Gradle:
 
-Do this once, right after creating the new repository on GitHub, so Claude
-and ChatGPT (or two Claude sessions) can work it in parallel from day one:
+```text
+app -> feature -> domain
+app -> data -> domain
+```
 
-1. **Labels.** Create the type and agent labels used by `work-items.md`:
+Read [`docs/architecture.md`](docs/architecture.md) before adding modules or external data sources.
 
-   ```bash
-   for l in "type: epic" "type: feature" "type: task" "type: bug" \
-            "agent: claude" "agent: codex" \
-            "status: blocked" "status: waiting"; do
-     gh label create "$l" --repo __OWNER__/__REPO__ 2>/dev/null || true
-   done
-   ```
+## Test strategy at a glance
 
-2. **GitHub Project.** Create a Project (Board or Table view) and add a
-   single-select `Status` field with exactly these six options, in order:
-   `Triage`, `Backlog`, `Ready`, `In progress`, `In review`, `Done`. Turn on
-   the built-in workflows so new issues are added as `Triage`, closed issues
-   and merged PRs move to `Done`, and reopened issues move back to `Triage`.
-   This board is the canonical status source described in
-   `docs/work-items.md`.
+| What | Tooling | Runs without emulator |
+|---|---|---|
+| Domain invariants/use cases | JUnit | Yes |
+| Repository and coroutine behavior | JUnit + coroutine test | Yes |
+| ViewModel state flows | JUnit + Turbine | Yes |
+| Isolated Compose behavior | Robolectric + Compose test | Yes |
+| Activity/system integration | AndroidX Test + Compose/Espresso | No |
+| Reproducible CI device flow | Gradle build-managed device | No |
 
-3. **Branch protection / ruleset for `main`.** Require the `Backend` and
-   `Frontend` CI checks and require conversation resolution. Enable
-   **"Automatically request Copilot code review"** (including on new pushes)
-   if your GitHub plan includes Copilot Pro or higher — this is what
-   `docs/work-items.md`'s review gate relies on. Do not require a manual
-   approving review; Copilot never issues one.
+Static checks add Android Lint, detekt, and ktlint. Kover produces HTML/XML coverage reports. CI also assembles a minified release so R8 problems are found before publishing.
 
-4. **Replace placeholders.** `__OWNER__/__REPO__` appears in
-   `.github/ISSUE_TEMPLATE/config.yml` and the command above; the bootstrap
-   script in step 1 of "First Setup" does not touch these — update them by
-   hand once the repository has a real name and owner.
+## Multi-model development
 
-## AI Bootstrap Prompt
+Every model reads the same canonical [`docs/ai-instructions.md`](docs/ai-instructions.md). Model-named files are deliberately short pointers so rules remain consistent. [`docs/work-items.md`](docs/work-items.md) requires one Task/Bug, branch, and sibling worktree per active assistant.
 
-See [`PROMPT-INIT.md`](PROMPT-INIT.md) for the prompt to paste into a new
-Claude or ChatGPT (Codex) session after copying the template and doing the
-GitHub setup above. It has the assistant ask you for the project goal,
-placeholder values, local path, and GitHub owner/repo before it touches
-anything — rather than guessing them — and it's designed to be handed to a
-second assistant afterwards to start working in parallel.
+Recommended GitHub labels:
+
+```text
+type: epic, type: feature, type: task, type: bug
+agent: codex, agent: claude, agent: gemini, agent: mistral
+status: blocked, status: waiting
+```
+
+Create a GitHub Project `Status` field with `Triage`, `Backlog`, `Ready`, `In progress`, `In review`, and `Done`. Protect `main` with the checks documented in [`docs/github-actions.md`](docs/github-actions.md), require resolved conversations, and enable automatic Copilot review when the repository plan supports it.
+
+Replace `__OWNER__/__REPO__` in `.github/ISSUE_TEMPLATE/config.yml` after creating the new repository.
+
+## First product prompt
+
+After bootstrapping and configuring GitHub, use [`PROMPT-INIT.md`](PROMPT-INIT.md) with the first coding assistant. Give the same product answers to later assistants; the issue board and worktree rules coordinate the implementation.
+
+## Release readiness
+
+The template intentionally contains no signing material, production API, analytics, permissions, or store configuration. Before the first release, follow [`docs/deployment.md`](docs/deployment.md) and add only the services and permissions the product actually needs.

@@ -32,7 +32,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Branch/commit, browser, device, OS and relevant configuration.
+      description: Branch/commit, app version/build type, device/emulator, Android API level and relevant configuration.
     validations:
       required: true
   - type: dropdown
@@ -54,8 +54,8 @@ body:
   - type: textarea
     id: security
     attributes:
-      label: Security and private data
-      description: Could the bug expose data, bypass an ownership boundary, or affect authentication? Do not put secrets or private content here.
+      label: Security, permissions and private data
+      description: Could the bug expose data, bypass an account boundary, misuse a permission/exported component, or affect authentication? Do not put secrets or private content here.
     validations:
       required: true
   - type: textarea

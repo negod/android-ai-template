@@ -1,13 +1,13 @@
-# Codex Instructions
+# Codex and OpenAI agent entry point
 
-Read and follow [`docs/ai-instructions.md`](docs/ai-instructions.md) before changing code in this repository.
+Before changing anything, read and follow [`docs/ai-instructions.md`](docs/ai-instructions.md). For issue, branch, and worktree handling, also read [`docs/work-items.md`](docs/work-items.md).
 
-## Operational Notes
+## Required first commands
 
-- Start with `git status --short`.
-- Prefer `rg` and `rg --files` for discovery.
-- Use `apply_patch` for manual edits.
-- Do not revert unrelated user changes.
-- Keep backend dependencies pointing inward: `infrastructure -> application -> domain`.
-- Update docs whenever behavior, setup, API contracts, schema, or deployment changes.
+```text
+git status --short
+git branch --show-current
+git worktree list
+```
 
+Use the shared instructions as the source of truth. Do not copy model-specific rules into this file.

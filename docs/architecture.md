@@ -1,35 +1,65 @@
 # Architecture
 
-The backend follows Clean Architecture.
+The template uses small modules to make dependency direction enforceable rather than aspirational.
 
 ```text
-infrastructure -> application -> domain
+                     +----------------+
+                     |      :app      |
+                     | composition +  |
+                     | Android entry  |
+                     +-------+--------+
+                             |
+                  +----------+----------+
+                  v                     v
+          +---------------+      +-------------+
+          | :feature:home |      | :core:data  |
+          | UI + state    |      | adapters    |
+          +-------+-------+      +-------------+
+                  |                     |
+                  +----------+----------+
+                             v
+                     +---------------+
+                     | :core:domain  |
+                     | rules + ports |
+                     +---------------+
 ```
 
-## Layers
+## Module responsibilities
 
-- `domain`: framework-free business model, invariants, services, and repository ports.
-- `application`: use cases, DTOs, mappers, transaction boundaries, and authorization decisions.
-- `infrastructure`: Spring MVC controllers, JPA entities, repository adapters, security filters, config.
-- `shared`: framework-free exceptions and small shared primitives.
+### `:core:domain`
 
-## Frontend Structure
+Pure Kotlin models, invariants, use cases, and repository interfaces. It has no Android or external-data dependency, so most business behavior runs as fast JVM tests.
 
-- `src/app`: app shell and routing.
-- `src/pages`: route-level screens.
-- `src/features/<feature>/api`: feature API clients.
-- `src/features/<feature>/components`: feature UI.
-- `src/shared`: shared API client, auth context, hooks, types, and generic components.
+### `:core:data`
 
-## Initial Vertical Slice
+Repository implementations, local/remote data sources, DTOs/entities, and mapping to domain models. The starter uses an in-memory implementation. Add Room, DataStore, Retrofit, or another client here when a feature needs it.
 
-The template includes only health endpoints and shared infrastructure. The first real feature should add a small end-to-end workflow with:
+### `:feature:*`
 
-- domain model
-- use case
-- persistence
-- REST controller
-- frontend API
-- route page
-- tests
+Feature-owned ViewModels, immutable UI state, events, and Compose screens. A feature depends on domain contracts and receives implementations from the app composition root. Keep reusable visual components inside the owning feature until a genuine shared design-system boundary emerges.
 
+### `:app`
+
+The Android manifest, Activity, app theme, navigation host, and dependency wiring. It is allowed to see concrete implementations, but business logic does not live here.
+
+## State and data flow
+
+```text
+user event -> composable -> ViewModel -> use case -> repository contract
+     ^                                                |
+     +-------- rendered immutable UI state <----------+
+```
+
+External data is validated and mapped in `:core:data`. Domain types cross the data/domain boundary. Immutable UI models cross the domain/presentation boundary.
+
+## Scaling the template
+
+- Add one `:feature:<name>` module for a feature with independent ownership or navigation.
+- Split `:core:data` only when storage/network ownership or build time warrants it.
+- Add a DI framework when manual construction becomes error-prone, not preemptively.
+- Put navigation contracts at the narrowest stable boundary; do not make features depend on the app module.
+- Keep database migrations forward-only and test them on every supported upgrade path when Room is introduced.
+
+## Security boundaries
+
+The template requests no runtime permissions and exports only the launcher Activity. Every new exported component, deep link, permission, account boundary, or private-data store must be documented and tested as a system boundary.

@@ -1,22 +1,14 @@
-# Copilot review instructions
+# Copilot instructions
 
-Review pull requests for actionable correctness, security, privacy,
-data-loss, authorization, migration, API-contract, and regression risks.
-Prioritize issues that could cross an ownership/tenant boundary or expose
-private data.
+Read `docs/ai-instructions.md` before proposing code. Review pull requests for concrete correctness, lifecycle, concurrency, privacy, security, accessibility, performance, and regression risks.
 
-Respect the architecture direction `infrastructure -> application -> domain`.
-Domain code must remain independent of framework, ORM, servlet and database
-code; authorization belongs in use cases, and persistence entities must not
-cross the application or HTTP boundary.
+Enforce these Android boundaries:
 
-For behavioral changes, check that tests cover the changed behavior and
-relevant validation, not-found, authorization, and error paths. For database
-migrations, flag edits to previously shared changesets, missing
-master-changelog entries, unsafe migrations, and mismatches with a
-validate-only schema mode.
+- `:core:domain` is framework-free and owns business rules and repository contracts.
+- `:core:data` implements domain contracts and owns external data mapping.
+- `:feature:*` owns Compose UI and presentation state; it must not depend on concrete data implementations.
+- `:app` is the composition root and must not accumulate feature business logic.
 
-Only leave comments that identify a concrete risk or defect and explain how
-it can be verified or corrected. Avoid style-only feedback, broad
-refactoring suggestions, and comments unrelated to the pull request's issue
-scope.
+Check that coroutine cancellation is preserved, UI state is lifecycle-aware, sensitive data is not logged, exported components are intentional, and release builds do not rely on debug-only behavior. Behavioral changes need the cheapest reliable test at the appropriate layer. UI changes also need accessibility semantics and relevant device or Robolectric coverage.
+
+Only leave actionable comments that identify a risk and a way to verify or correct it. Avoid style-only feedback already covered by ktlint, detekt, or Android Lint.

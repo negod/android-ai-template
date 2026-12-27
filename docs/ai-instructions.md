@@ -1,238 +1,108 @@
-# AI Coding Assistant Instructions
+# Shared AI coding instructions
 
-This is the canonical instruction file for AI assistants working in this
-repository. The root files `AGENTS.md` (Codex/ChatGPT) and `CLAUDE.md`
-(Claude) are short entry points that point here. Change shared rules in this
-file first so the assistants' instructions don't drift apart.
+This is the canonical instruction file for every coding model used in this repository. `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `MISTRAL.md`, and `.github/copilot-instructions.md` are short entry points. Update shared policy here first so models do not drift apart.
 
-## Mandatory worktree check before any file change
+## Before any file change
 
-**No AI assistant may change files, run write-mode formatting, stage, or
-commit in the main checkout (`main`).** The main checkout is a stable
-integration/demo environment only. All change work happens in its own Git
-worktree and branch per [`work-items.md`](work-items.md), even when the work
-is small or has no GitHub issue yet.
+No assistant may implement changes in the stable `main` checkout. Before editing, formatting, generating code, staging, or committing:
 
-This rule applies no matter how the request is phrased. Words like
-"continue", "fix", "update", "implement", "refactor", "document" are all
-change work. It covers code, tests, documentation, configuration, scripts
-and generated files. A direct request in a conversation counts as a Task
-even if the user doesn't give a task number.
+1. Run `git status --short`, `git branch --show-current`, and `git worktree list`.
+2. Determine whether the current directory is the main checkout or another assistant's worktree.
+3. If it is the main checkout, create a sibling worktree and an agent-prefixed branch from updated `origin/main`.
+4. Change into that worktree and verify status and branch again.
+5. Never alter, move, stage, or revert another assistant's uncommitted changes.
 
-Before the first file change, the assistant must always:
+Read-only inspection is allowed in the main checkout. See [`work-items.md`](work-items.md) for branch names, issue ownership, reviews, and cleanup.
 
-1. run `git status --short`, `git branch --show-current` and
-   `git worktree list`;
-2. determine whether the current directory is the main checkout or another
-   agent's worktree;
-3. if it's the main checkout: **stop all change work there** and create or
-   resume its own worktree and branch;
-4. change the working directory to its own worktree and verify status and
-   branch again;
-5. only then change files or run tools that can write to the repo.
+## Project baseline
 
-Uncommitted changes in the main checkout are not permission to keep working
-there, even if another agent or an earlier session created them. Don't
-change, move, stage, commit, or revert them. Instead create a clean worktree
-from an updated `origin/main`. If the task genuinely depends on the
-uncommitted changes, stop and ask the user how to handle them.
+This repository is a native Android template using Kotlin, Jetpack Compose, Gradle Kotlin DSL, Android Gradle Plugin 9, built-in Kotlin for Android modules, and Java 17 bytecode. The checked-in sample must remain buildable before and after the bootstrap script is run.
 
-Read-only work — reading files, checking status, diagnosing — is fine in the
-main checkout. As soon as the task needs a file change, the worktree
-requirement above applies without exception based on the prompt's wording or
-the task's size.
+The baseline modules are:
 
-### The main checkout after a merge
-
-As soon as an agent sees that its own or another agent's PR has merged to
-`main`, the main checkout's local `main` branch should be updated before the
-next work item: `git pull --ff-only origin main`. This doesn't count as
-change work — it's a pure fast-forward that keeps the main checkout's `main`
-identical to `origin/main`, on par with the read-only commands above. Only
-run it when `git status --short` prints nothing; if `--ff-only` fails,
-there are local commits or changes in the main checkout that don't belong
-there — stop and ask the user instead of forcing it.
-
-## Core principles
-
-- Use Clean Architecture with dependencies pointing inward.
-- Keep the domain free of framework, ORM, servlet and database code.
-- Model the project's business rules explicitly, with ownership boundaries
-  named in the domain.
-- Follow SOLID and prefer simple, readable code over speculative
-  abstractions.
-- Use TDD for new behavior.
-- Treat private/user data as sensitive by default.
-- Document behavior, schema, API and operations in the same change as the
-  code.
-
-## Token and session discipline
-
-The goal is good results at the lowest reasonable token cost, without
-compromising security, tests or the Definition of Done.
-
-- Default to a balanced model at a low reasoning level; raise it only when
-  the task needs real debugging, design judgment, or several dependent
-  steps.
-- Reserve a flagship model or high/higher reasoning for clearly hard
-  problems: security-critical changes, complex architecture, unclear
-  regressions, or when a simpler run already fell short.
-- Model and reasoning level are chosen by the user when a session starts
-  (CLI flag, client setting, or similar) — a running session can't switch
-  models by reading this file. The checkpoint rule below is therefore the
-  actual mechanism for getting the right model for the next chunk of work: a
-  new thread gives the user the chance to reconsider.
-- Keep interim messages short and result-driven. Report decisions,
-  verification, blockers and next steps; avoid re-narrating work already
-  done.
-- Keep terminal and tool output limited to the relevant part. Search and
-  read with intent, and never expose secrets or large local private data in
-  output.
-- Reuse context already verified; don't rerun tests, builds, searches or
-  reads without a concrete reason such as an affected change or an updated
-  branch.
-- A natural handoff point is concrete, not a feeling: every time a Task, Bug
-  or Feature issue is merged and closed, the agent has reached one. At that
-  point, leave a compact checkpoint — active issue, branch/worktree, last
-  verification, open review findings and the next concrete step — and
-  actively recommend a new thread for the next independent Task/Bug, instead
-  of continuing straight into the next issue in the same thread. Continue in
-  the same thread only when the user explicitly asks after the
-  recommendation, or when the next step is a direct follow-up on the same
-  issue (e.g. addressing a review finding on a PR that's still open).
-- Don't repeat standing instructions in prompts when they already live in
-  this file. New rules should be short, specific, and added at the right
-  persistent level.
-
-## Project status
-
-Describe here, in a couple of sentences updated as the project evolves, what
-already exists and what's still a stub or missing. Don't claim planned
-features exist. Update this section when they're introduced.
+- `:core:domain`: framework-free models, rules, use cases, and repository interfaces.
+- `:core:data`: data-source implementations and mapping; depends only on domain.
+- `:feature:home`: presentation state and Compose UI; depends on domain, never concrete data.
+- `:app`: Android application and composition root; wires implementations to features.
 
 ## Architecture rules
 
-- Dependencies: `infrastructure -> application -> domain`.
-- Controllers must not contain business logic or call repositories directly.
-- Persistence entities must not be returned from use cases or controllers.
-- Use DTOs for HTTP and mappers between DTO, domain and persistence.
-- Authorization happens in use cases, not only in the web layer.
-- Every private resource is tied to an explicit ownership boundary
-  (tenant/household/account/user — name the concept for this project).
-- A client-supplied ownership id must never by itself grant access to data.
-- Reusable frontend components must not make direct `fetch` calls.
+Dependencies point inward:
 
-## Placement
+```text
+app -> feature -> domain
+app -> data -> domain
+```
 
-| Code | Path |
-|---|---|
-| Domain models | `backend/src/main/java/<package>/domain/model` |
-| Repository ports | `backend/src/main/java/<package>/domain/repository` |
-| Use cases | `backend/src/main/java/<package>/application/usecase` |
-| DTOs and mappers | `backend/src/main/java/<package>/application/dto` and `mapper` |
-| Controllers | `backend/src/main/java/<package>/infrastructure/web` |
-| JPA | `backend/src/main/java/<package>/infrastructure/persistence` |
-| Frontend features | `frontend/src/features/<feature>` |
-| Route pages | `frontend/src/pages` |
-| Shared frontend code | `frontend/src/shared` |
+- Keep Android, Compose, database, HTTP, and serialization types out of `:core:domain`.
+- Put business decisions in domain use cases, not Activities, composables, ViewModels, DTOs, or database entities.
+- Keep Activities thin. They set up the app shell, navigation, and dependency graph.
+- Features expose immutable UI state and events. Composables render state and emit events; reusable composables do not call repositories or network clients.
+- Data implementations map external models to domain models before returning them.
+- The app module may depend on every module to wire them, but feature modules must not depend on `:app` or `:core:data`.
+- Prefer constructor injection. Add a DI framework only when the graph justifies its build and debugging cost.
+- Introduce a new module only when it creates a real ownership or dependency boundary.
 
-## Naming
+## Android and Compose practices
 
-- Domain model: `Item`
-- Repository port: `ItemRepositoryPort`
-- Use case service: `ItemUseCaseService`
-- Request: `CreateItemRequest`, `UpdateItemRequest`
-- Response: `ItemResponse`
-- JPA entity: `ItemEntity`
-- Adapter: `JpaItemRepositoryAdapter`
-- Spring Data: `SpringDataItemRepository`
+- Use unidirectional data flow and state hoisting.
+- Collect flows with lifecycle-aware APIs in UI code.
+- Preserve `CancellationException`; do not turn coroutine cancellation into an error state.
+- Avoid work or mutable singleton state in composables.
+- Use string resources for user-visible production text.
+- Provide meaningful content descriptions or intentionally mark decorative content.
+- Verify touch targets, keyboard/focus behavior where relevant, dark theme, font scaling, and compact/expanded layouts for changed UI.
+- Do not add exported Activities, Services, Receivers, or Providers without documenting why and validating every external input.
 
-## Feature workflow
+## Testing contract
 
-1. Describe the rules and the security boundary.
-2. Write domain tests and the domain model.
-3. Add the repository port, DTOs, mapper and use case.
-4. Test the use case with mocked ports, including denied access across the
-   ownership boundary.
-5. Add the persistence adapter and migration changeset.
-6. Test the controller, validation and persistence where useful.
-7. Add typed API functions and components in the right frontend feature.
-8. Test loading, empty, error, success and keyboard flow.
-9. Run the full test suite and both production builds.
-10. Update relevant docs before considering the feature done.
+Use the cheapest test that gives reliable confidence:
 
-## Epic, feature, task and bug
+1. Pure JUnit tests for domain rules and use cases.
+2. JVM tests with fakes for data and ViewModels.
+3. Robolectric Compose tests for isolated UI behavior that does not require a real device.
+4. Instrumented Compose/Espresso tests for Android integration, system behavior, and critical user flows.
+5. Build-managed devices for reproducible CI device tests.
 
-Use the work model and templates in [`work-items.md`](work-items.md) and
-`.github/ISSUE_TEMPLATE`. When a request is made directly in a conversation,
-use the same fields and Definition of Done as the work contract, even if no
-GitHub issue is created.
+For new behavior, write the failing test first when practical. Cover success, validation, empty/error states, retry, and cancellation or denied-access paths that apply. A screenshot is evidence, not a substitute for behavioral assertions.
 
-- An epic is planned and broken down; the whole epic is only implemented on
-  explicit request.
-- A feature is delivered as a verified vertical user flow.
-- A task is executed within its explicit scope.
-- A bug is reproduced before the fix and gets a regression test when
-  practical.
-- Make reasonable, reversible assumptions and state them. Ask only when a
-  missing decision materially changes behavior, security, data or delivery
-  scope.
-- For feature F-<n> and epic E-<n>, the full flow in `work-items.md` also
-  applies: analyze, break down into their own Task/Bug issues, plan,
-  execute them one at a time, test, commit, push and open a PR. Keep issues
-  small and independent, check that an issue isn't already taken, and
-  follow the worktree, runtime and commit rules in `work-items.md`.
-- The GitHub Project is the canonical status picture. Update and verify the
-  status of the active Task/Bug issue and, where relevant, its parent
-  Feature/Epic when work starts, goes to review, is blocked, resumes or
-  finishes. A comment or open PR never substitutes for project status.
-- Before taking a new Task/Bug, run the review gate in `work-items.md`:
-  check your own open PRs for new or unresolved Copilot comments and handle
-  them first, unless the user has explicitly prioritized otherwise or the
-  action is blocked.
+Run the narrowest relevant test while iterating, then the required verification before handoff:
 
-## Security
+```text
+./gradlew testAll
+./gradlew staticAnalysis
+./gradlew koverHtmlReport koverVerify
+./gradlew :app:assembleDebug :app:assembleRelease
+```
 
-- Validate all input at system boundaries and protect invariants in the
-  domain.
-- Never log credentials, tokens, or private/sensitive data.
-- Use an ORM or parameterized queries.
-- Use least privilege for users, database and hosting.
-- Require explicit ownership/membership for every private use case.
-- Keep the health endpoint minimal.
-- Never commit real secrets or `.env` files to Git.
-- Flag known CVEs and block production on unknown critical/high risks.
-- Document the threat model when a new kind of private data or integration
-  is introduced.
+Run `./gradlew pixel2Api35DebugAndroidTest` when Android integration or UI behavior changed. On Windows use `gradlew.bat`.
 
-## Database migrations
+## Security and privacy
 
-- Use Liquibase (or your migration tool) changesets under
-  `backend/src/main/resources/db/changelog/changes`.
-- Start at `0001` and use the next sequential zero-padded prefix.
-- Register every file in `db.changelog-master.yaml`.
-- Never edit a changeset that has run in a shared environment.
-- Keep `spring.jpa.hibernate.ddl-auto=validate`.
-- Verify schema changes against the real database engine, ideally with
-  Testcontainers.
+- Treat user data, device identifiers, location, media, tokens, and analytics identifiers as sensitive.
+- Never commit signing keys, service-account files, `local.properties`, real secrets, or production configuration.
+- Never log credentials, tokens, private content, or full server error bodies.
+- Validate deep links, intents, files, URIs, and server data at their boundaries.
+- Request only permissions required by a current feature, as late as practical, with a denial path.
+- Store secrets with platform-appropriate protected storage; never hard-code them.
+- Use encrypted transport and document certificate-pinning or custom trust behavior if introduced.
 
-## Documentation responsibilities
+## Dependency and build discipline
 
-- Root `README.md`: product, setup, commands and user-visible behavior.
-- `docs/architecture.md`: domain, layers, security, API and data flows.
-- `docs/testing.md`: strategy, commands and covered behavior.
-- `docs/deployment.md`: runtime, configuration, migration and release.
-- `docs/github-actions.md`: actual CI/CD once workflows are introduced.
+- Keep versions in `gradle/libs.versions.toml`; do not scatter them through module builds.
+- Prefer stable releases and official AndroidX libraries. Explain preview or alpha dependencies.
+- Keep the Gradle wrapper committed. Do not require a globally installed Gradle.
+- Do not silence lint or shrinker failures broadly. Fix the issue or add the narrowest documented rule.
+- Never edit generated output under `build/`.
+- Update setup, architecture, testing, CI, and release docs in the same change when their behavior changes.
 
-## Forbidden
+## Working style
 
-- No JPA annotations in domain models.
-- No framework services injected into domain objects.
-- No business logic in controllers.
-- No database entities exposed through REST.
-- No direct `fetch` in reusable components.
-- No persisted private data without authentication and tenant/ownership
-  authorization.
-- No schema changes via ORM auto-create/update.
-- No feature considered done without tests for validation, not-found and
-  authorization.
+- Prefer `rg` and `rg --files` for discovery and `apply_patch` for manual edits.
+- Keep changes inside the active work item's scope.
+- Do not use destructive Git commands or blanket staging in a mixed worktree.
+- Report assumptions, commands run, results, and remaining risks. Never claim a test passed if it was not run.
+
+## Definition of done
+
+A change is done when acceptance criteria are met, architecture boundaries still hold, relevant automated tests pass, static analysis passes, debug and release builds succeed when affected, UI accessibility/device behavior is checked when relevant, documentation is current, and no secret or unrelated change is included.

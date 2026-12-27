@@ -52,8 +52,8 @@ body:
   - type: textarea
     id: dependencies
     attributes:
-      label: Dependencies, risks and security
-      description: External dependencies, migrations, private data, authorization and other risks.
+      label: Dependencies, devices, privacy and security
+      description: Android/API constraints, device capabilities, external services, migrations, permissions, private data and other risks.
   - type: textarea
     id: done
     attributes:

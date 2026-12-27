@@ -29,7 +29,7 @@ body:
     id: notes
     attributes:
       label: Technical notes
-      description: Relevant files, architecture requirements, dependencies or a proposed approach.
+      description: Relevant modules/files, Android API levels, architecture requirements, dependencies or a proposed approach.
   - type: textarea
     id: acceptance
     attributes:

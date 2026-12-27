@@ -1,27 +1,43 @@
-# Deployment
+# Build and release
 
-## Backend Runtime Variables
+The template produces debug and unsigned release APKs. It deliberately ships without signing keys, store credentials, backend endpoints, analytics, or production secrets.
 
-| Variable | Description |
-|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC URL for PostgreSQL. |
-| `SPRING_DATASOURCE_USERNAME` | PostgreSQL username. |
-| `SPRING_DATASOURCE_PASSWORD` | PostgreSQL password. |
-| `APP_AUTH_TOKEN_SECRET` | Secret used to sign bearer tokens. |
-| `CORS_ALLOWED_ORIGINS` | Comma-separated frontend origins. |
-| `PORT` | HTTP port, default `8080`. |
+## Build artifacts
 
-## Frontend Build Variables
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
+```
 
-| Variable | Description |
-|---|---|
-| `VITE_API_BASE_URL` | Backend API base URL ending in `/api`. |
-| `VITE_AUTH_TOKEN_STORAGE_KEY` | Local storage key for auth token. |
-| `VITE_AUTH_USER_STORAGE_KEY` | Local storage key for auth user. |
+Artifacts are written under `app/build/outputs/apk`. For Play distribution, configure an Android App Bundle and run `./gradlew :app:bundleRelease`.
 
-## Release Notes
+## Signing
 
-- Backend can be deployed as a Spring Boot jar or container.
-- Frontend can be deployed as static assets from `frontend/dist`.
-- Liquibase runs automatically before Hibernate validates the schema.
+Never commit a keystore, passwords, or `keystore.properties`. In CI, load signing material from the platform's encrypted secret store into temporary files, pass values through environment-backed Gradle properties, and remove temporary material after the job.
 
+Use separate upload and app-signing keys when Google Play App Signing is enabled. Document ownership, rotation, backup, and recovery outside the repository.
+
+## Versioning
+
+- Increase `versionCode` for every uploaded artifact.
+- Use a user-facing semantic `versionName` appropriate to the product.
+- Produce release notes from accepted work items, not raw commit messages.
+- Tag the exact commit used for a store submission.
+
+## Release gate
+
+Before publishing:
+
+1. Run local tests, static analysis, coverage verification, and device tests.
+2. Build the minified release and inspect R8 warnings.
+3. Test the release artifact on the minimum supported API and a current API.
+4. Verify upgrade behavior from the latest production version, including Room migrations if present.
+5. Review permissions, exported components, network security, backups, logs, analytics, and privacy disclosures.
+6. Verify obfuscation mapping and native symbols are archived when applicable.
+7. Perform a staged rollout with crash/ANR monitoring and a documented halt/rollback decision.
+
+## Environment configuration
+
+Keep public environment values in generated `BuildConfig` fields or resources per build variant. Secrets are not protected by being compiled into an APK; anything shipped to a device must be treated as extractable. Put privileged credentials on a trusted backend.
+
+When adding Firebase or another provider, keep real service configuration out of the template and document the secure local/CI provisioning flow.
