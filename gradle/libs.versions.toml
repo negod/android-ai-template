@@ -1,6 +1,6 @@
 [versions]
 agp = "9.4.1"
-kotlin = "2.2.10"
+kotlin = "2.5.0"
 compose-bom = "2026.09.00"
 activity-compose = "1.13.0"
 androidx-core = "1.19.0"
