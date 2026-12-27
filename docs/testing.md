@@ -8,6 +8,7 @@ The template includes a layered Android test stack. Prefer the lowest layer that
 | Data | JUnit + coroutine test | Repository behavior and mapping | `./gradlew :core:data:test` |
 | Presentation | JUnit + coroutine test + Turbine | ViewModel state flows and errors | `./gradlew :feature:home:testDebugUnitTest` |
 | UI on JVM | Robolectric + Compose test | Screen behavior without an emulator | `./gradlew :feature:home:testDebugUnitTest` |
+| Design system | JUnit + Robolectric | Contrast, touch targets, keyboard space, catalog pages | `./gradlew :core:designsystem:testDebugUnitTest` |
 | Android integration | AndroidX Test + Compose/Espresso | Activity and critical flows | `./gradlew :app:connectedDebugAndroidTest` |
 | Reproducible device CI | Gradle build-managed device | Clean API 35 emulator | `./gradlew :app:pixel2Api35DebugAndroidTest` |
 

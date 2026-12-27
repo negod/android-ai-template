@@ -1,6 +1,6 @@
 # android-ai-template
 
-Build a native Android app with Kotlin and Jetpack Compose. Codex, Claude, Gemini, Mistral and Copilot share the same development rules, tests and review process. The sample app displays a greeting from an in-memory repository and provides a retry action on failure.
+Build a native Android app with Kotlin and Jetpack Compose. Codex, Claude, Gemini, Mistral and Copilot share the same development rules, tests and review process. The sample app displays a greeting from an in-memory repository and provides a retry action on failure. It uses the Backede Consulting visual profile, which every new app inherits from `:core:designsystem`.
 
 ## Included stack
 
@@ -8,6 +8,7 @@ Build a native Android app with Kotlin and Jetpack Compose. Codex, Claude, Gemin
 - Gradle 9.6 wrapper and Kotlin DSL
 - Java 17 toolchain and Android API 37
 - Jetpack Compose with Material 3 and lifecycle-aware state collection
+- Shared theme, fonts, logo, icons and components in `:core:designsystem`, with a design catalog in debug builds
 - Version catalog in `gradle/libs.versions.toml`
 - JUnit, coroutine test, Turbine, Robolectric, Compose UI test, Espresso, and Gradle build-managed devices
 - Android Lint, detekt, ktlint, and Kover coverage
@@ -16,7 +17,7 @@ Build a native Android app with Kotlin and Jetpack Compose. Codex, Claude, Gemin
 
 ## Run the sample in Android Studio
 
-Open the folder containing `settings.gradle.kts`, let Gradle sync, select the `app` configuration and run it on a device or emulator with API 26 or higher. The sample uses the display name `Android App Template`, Gradle project name `android-app-template` and application ID `com.example.template`. Debug builds append `.debug` to the application ID.
+Open the folder containing `settings.gradle.kts`, let Gradle sync, select the `app` configuration and run it on a device or emulator with API 26 or higher. The sample uses the display name `Android App Template`, Gradle project name `android-app-template` and application ID `com.example.template`. Debug builds append `.debug` to the application ID. They also add a second launcher icon, **Design catalog**, that shows every color, text style and component.
 
 ## Prerequisites
 
@@ -57,14 +58,15 @@ rg 'com[.]example[.]template|Android[ ]App[ ]Template|android[-]app[-]template' 
 ```
 
 4. Open the root directory in Android Studio, allow Gradle sync to finish, and run the `app` configuration.
-5. Run the local verification suite.
+5. Sort the imports, whose order depends on the new application ID, and run the local verification suite. Without `--no-build-cache`, Gradle can reuse an earlier result and leave the files unchanged.
 
 ```bash
+./gradlew ktlintFormat --no-build-cache
 ./gradlew verify
 ./gradlew :app:assembleRelease
 ```
 
-In Windows PowerShell, run the same checks with `.\gradlew.bat verify :app:assembleRelease`.
+In Windows PowerShell, run `.\gradlew.bat ktlintFormat --no-build-cache` and then `.\gradlew.bat verify :app:assembleRelease`.
 
 ## Everyday commands
 
@@ -96,10 +98,11 @@ See [`docs/testing.md`](docs/testing.md) for what each layer proves and when a r
 
 ```text
 .
-|-- app/                           # Manifest, Activity, theme, composition root
+|-- app/                           # Manifest, Activity, composition root
 |-- core/
 |   |-- domain/                    # Pure Kotlin rules, use cases, repository ports
-|   `-- data/                      # Repository implementations and data mapping
+|   |-- data/                      # Repository implementations and data mapping
+|   `-- designsystem/              # Theme, fonts, logo, icons, shared components
 |-- feature/home/                  # Compose UI, UI state, ViewModel
 |-- config/                        # Static-analysis configuration
 |-- gradle/                        # Wrapper and version catalog
@@ -107,6 +110,7 @@ See [`docs/testing.md`](docs/testing.md) for what each layer proves and when a r
 |-- docs/
 |   |-- ai-instructions.md         # Canonical rules for every coding model
 |   |-- work-items.md              # Issues, worktrees, parallel agents, review
+|   |-- design.md                  # Visual profile and how to design a screen
 |   |-- architecture.md
 |   |-- testing.md
 |   |-- deployment.md
@@ -124,9 +128,11 @@ Dependency direction is enforced by Gradle:
 ```text
 app -> feature -> domain
 app -> data -> domain
+app -> designsystem
+feature -> designsystem
 ```
 
-Read [`docs/architecture.md`](docs/architecture.md) before adding modules or external data sources.
+Read [`docs/architecture.md`](docs/architecture.md) before adding modules or external data sources, and [`docs/design.md`](docs/design.md) before changing the UI. An app that should not carry the Backede Consulting logo needs [its own profile](docs/design.md#use-another-profile).
 
 ## Test strategy at a glance
 

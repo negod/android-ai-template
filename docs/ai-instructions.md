@@ -22,6 +22,7 @@ The baseline modules are:
 
 - `:core:domain`: framework-free models, rules, use cases, and repository interfaces.
 - `:core:data`: data-source implementations and mapping; depends only on domain.
+- `:core:designsystem`: theme, fonts, logo, icons and shared Compose components; depends on no other module.
 - `:feature:home`: presentation state and Compose UI; depends on domain, never concrete data.
 - `:app`: Android application and composition root; wires implementations to features.
 
@@ -32,6 +33,8 @@ Dependencies point inward:
 ```text
 app -> feature -> domain
 app -> data -> domain
+app -> designsystem
+feature -> designsystem
 ```
 
 - Keep Android, Compose, database, HTTP, and serialization types out of `:core:domain`.
@@ -45,6 +48,7 @@ app -> data -> domain
 
 ## Android and Compose practices
 
+- Read [`design.md`](design.md) before changing any UI. Build screens from `:core:designsystem` and do not hard-code colors, fonts or shared measurements in a feature.
 - Use unidirectional data flow and state hoisting.
 - Collect flows with lifecycle-aware APIs in UI code.
 - Preserve `CancellationException`; do not turn coroutine cancellation into an error state.

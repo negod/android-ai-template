@@ -19,4 +19,5 @@ rootProject.name = "android-app-template"
 include(":app")
 include(":core:domain")
 include(":core:data")
+include(":core:designsystem")
 include(":feature:home")

@@ -53,6 +53,9 @@ source_roots=(
   core/domain/src/test/kotlin
   core/data/src/main/kotlin
   core/data/src/test/kotlin
+  core/designsystem/src/main/kotlin
+  core/designsystem/src/debug/kotlin
+  core/designsystem/src/test/kotlin
   feature/home/src/main/kotlin
   feature/home/src/test/kotlin
 )
@@ -90,4 +93,4 @@ done < <(find . -type f \
   -not -path './.gradle/*' -print0)
 
 echo "Template bootstrapped for $app_name ($application_id)."
-echo "Next: ./gradlew verify && ./gradlew :app:assembleRelease"
+echo "Next: ./gradlew ktlintFormat --no-build-cache && ./gradlew verify && ./gradlew :app:assembleRelease"

@@ -1,24 +1,22 @@
 package com.example.template.feature.home
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.template.designsystem.AppFrame
+import com.example.template.designsystem.BrandCard
+import com.example.template.designsystem.BrandLogo
+import com.example.template.designsystem.Dimensions
+import com.example.template.designsystem.Heading
+import com.example.template.designsystem.Page
+import com.example.template.designsystem.SecondaryButton
 
 @Composable
 fun HomeRoute(appName: String, viewModel: HomeViewModel, modifier: Modifier = Modifier) {
@@ -31,41 +29,27 @@ fun HomeRoute(appName: String, viewModel: HomeViewModel, modifier: Modifier = Mo
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(appName: String, uiState: HomeUiState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Scaffold(
-        modifier = modifier,
-        topBar = { TopAppBar(title = { Text(appName) }) }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
+    AppFrame(modifier) {
+        Page {
+            BrandLogo()
+            Heading(appName)
             when (uiState) {
-                HomeUiState.Loading -> CircularProgressIndicator()
-                is HomeUiState.Content -> Text(
-                    text = uiState.message,
-                    style = MaterialTheme.typography.headlineSmall
-                )
-                HomeUiState.Error -> ErrorContent(onRetry = onRetry)
-            }
-        }
-    }
-}
+                HomeUiState.Loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                is HomeUiState.Content -> BrandCard {
+                    Text(
+                        text = uiState.message,
+                        modifier = Modifier.padding(Dimensions.cardPadding),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
 
-@Composable
-private fun ErrorContent(onRetry: () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text(stringResource(R.string.error_generic))
-        Button(onClick = onRetry) {
-            Text(stringResource(R.string.retry))
+                HomeUiState.Error -> {
+                    Text(stringResource(R.string.error_generic))
+                    SecondaryButton(stringResource(R.string.retry), onClick = onRetry)
+                }
+            }
         }
     }
 }

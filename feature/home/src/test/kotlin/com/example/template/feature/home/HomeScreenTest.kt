@@ -1,9 +1,11 @@
 package com.example.template.feature.home
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.example.template.designsystem.BrandTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,7 +21,7 @@ class HomeScreenTest {
     @Test
     fun `shows content and app name`() {
         composeRule.setContent {
-            MaterialTheme {
+            BrandTheme {
                 HomeScreen(
                     appName = "Example App",
                     uiState = HomeUiState.Content("Ready"),
@@ -30,5 +32,19 @@ class HomeScreenTest {
 
         composeRule.onNodeWithText("Example App").assertIsDisplayed()
         composeRule.onNodeWithText("Ready").assertIsDisplayed()
+    }
+
+    @Test
+    fun `offers a retry when loading fails`() {
+        var retries = 0
+        composeRule.setContent {
+            BrandTheme {
+                HomeScreen(appName = "Example App", uiState = HomeUiState.Error, onRetry = { retries++ })
+            }
+        }
+
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(1, retries)
     }
 }

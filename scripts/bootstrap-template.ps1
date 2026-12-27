@@ -31,6 +31,9 @@ $sourceRoots = @(
     'core/domain/src/test/kotlin',
     'core/data/src/main/kotlin',
     'core/data/src/test/kotlin',
+    'core/designsystem/src/main/kotlin',
+    'core/designsystem/src/debug/kotlin',
+    'core/designsystem/src/test/kotlin',
     'feature/home/src/main/kotlin',
     'feature/home/src/test/kotlin'
 )
@@ -72,4 +75,4 @@ foreach ($file in $files) {
 }
 
 Write-Host "Template bootstrapped for $AppName ($ApplicationId)."
-Write-Host 'Next: ./gradlew verify; ./gradlew :app:assembleRelease'
+Write-Host 'Next: ./gradlew ktlintFormat --no-build-cache; ./gradlew verify; ./gradlew :app:assembleRelease'

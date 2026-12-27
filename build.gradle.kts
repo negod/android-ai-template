@@ -24,6 +24,7 @@ dependencies {
     kover(project(":app"))
     kover(project(":core:domain"))
     kover(project(":core:data"))
+    kover(project(":core:designsystem"))
     kover(project(":feature:home"))
 }
 
@@ -33,6 +34,7 @@ tasks.register("testAll") {
     dependsOn(
         ":app:testDebugUnitTest",
         ":core:data:test",
+        ":core:designsystem:testDebugUnitTest",
         ":core:domain:test",
         ":feature:home:testDebugUnitTest",
     )
@@ -45,6 +47,9 @@ tasks.register("staticAnalysis") {
         ":app:lintDebug",
         ":core:data:detekt",
         ":core:data:ktlintCheck",
+        ":core:designsystem:lintDebug",
+        ":core:designsystem:detekt",
+        ":core:designsystem:ktlintCheck",
         ":core:domain:detekt",
         ":core:domain:ktlintCheck",
         ":feature:home:lintDebug",
