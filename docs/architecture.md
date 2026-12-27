@@ -1,6 +1,6 @@
 # Architecture
 
-The template uses small modules to make dependency direction enforceable rather than aspirational.
+The four modules in `android-ai-template` separate the Android entry point, UI, data implementation and domain rules.
 
 ```text
                      +----------------+
@@ -50,7 +50,7 @@ user event -> composable -> ViewModel -> use case -> repository contract
      +-------- rendered immutable UI state <----------+
 ```
 
-External data is validated and mapped in `:core:data`. Domain types cross the data/domain boundary. Immutable UI models cross the domain/presentation boundary.
+At startup, `MainActivity` passes the app name to `InMemoryGreetingRepository` and injects `GetGreeting` into `HomeViewModel`. The ViewModel loads the greeting and publishes `Loading`, `Content` or `Error` through a `StateFlow`. `HomeRoute` collects the state with lifecycle awareness. The retry button invokes `load()` again.
 
 ## Scaling the template
 

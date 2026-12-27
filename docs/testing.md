@@ -9,9 +9,21 @@ The template includes a layered Android test stack. Prefer the lowest layer that
 | Presentation | JUnit + coroutine test + Turbine | ViewModel state flows and errors | `./gradlew :feature:home:testDebugUnitTest` |
 | UI on JVM | Robolectric + Compose test | Screen behavior without an emulator | `./gradlew :feature:home:testDebugUnitTest` |
 | Android integration | AndroidX Test + Compose/Espresso | Activity and critical flows | `./gradlew :app:connectedDebugAndroidTest` |
-| Reproducible device CI | Gradle build-managed device | Clean API 35 emulator | `./gradlew pixel2Api35DebugAndroidTest` |
+| Reproducible device CI | Gradle build-managed device | Clean API 35 emulator | `./gradlew :app:pixel2Api35DebugAndroidTest` |
 
-On Windows, replace `./gradlew` with `gradlew.bat`.
+In Windows PowerShell, replace `./gradlew` with `.\gradlew.bat`.
+
+## Run the Android integration test
+
+For a connected device, start an emulator or connect a phone with USB debugging enabled. Check that `adb devices` lists it as `device`, then run `./gradlew :app:connectedDebugAndroidTest`.
+
+For a reproducible run, install Android Emulator and accept the SDK licenses. Gradle provisions a Pixel 2 with the API 35 AOSP x86_64 image. The first run may download the image. In PowerShell, use the same software rendering setting as CI.
+
+```powershell
+.\gradlew.bat :app:pixel2Api35DebugAndroidTest '-Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect'
+```
+
+Open the managed device report at `app/build/reports/androidTests/managedDevice/debug/allDevices/index.html`.
 
 ## Standard verification
 

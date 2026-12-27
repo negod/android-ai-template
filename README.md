@@ -1,6 +1,6 @@
-# Native Android AI Project Template
+# android-ai-template
 
-A buildable starter for a native Android app developed by humans and multiple AI coding assistants. It starts with Kotlin, Jetpack Compose, enforced module boundaries, a complete test ladder, CI, and one small vertical slice that proves the wiring.
+Build a native Android app with Kotlin and Jetpack Compose. Codex, Claude, Gemini, Mistral and Copilot share the same development rules, tests and review process. The sample app displays a greeting from an in-memory repository and provides a retry action on failure.
 
 ## Included stack
 
@@ -14,26 +14,28 @@ A buildable starter for a native Android app developed by humans and multiple AI
 - GitHub Actions for analysis, tests, debug/release builds, dependency review, and emulator tests
 - Shared model-neutral instructions plus entry points for Codex, Claude, Gemini, Mistral, and Copilot
 
-The repository builds as-is with `com.example.template`. Bootstrap it once to apply your real app name, slug, package, and application ID.
+## Run the sample in Android Studio
+
+Open the folder containing `settings.gradle.kts`, let Gradle sync, select the `app` configuration and run it on a device or emulator with API 26 or higher. The sample uses the display name `Android App Template`, Gradle project name `android-app-template` and application ID `com.example.template`. Debug builds append `.debug` to the application ID.
 
 ## Prerequisites
 
 - Android Studio with support for AGP 9.4
 - JDK 17 or newer to run Gradle (the project compiles to Java 17)
-- Android SDK Platform 37 and Build Tools 36.0.0
-- Git; Git Bash or WSL if using the Bash bootstrap script on Windows
+- Android SDK Platform 37 (`platforms;android-37.0`), Build Tools 36.0.0 and Platform Tools
+- Git and either PowerShell or Bash with Perl
 
 No global Gradle installation is needed. The wrapper downloads the pinned version.
 
 ## Create an app from the template
 
-1. Create a repository from this GitHub template and clone it.
-2. Run one bootstrap command from the new repository root.
+1. Copy the template into a new repository and clone it.
+2. Run one bootstrap command from the new repository root. The display name goes into Android resources. The project slug sets the Gradle root name. The application ID sets the namespace and Kotlin packages, including the test sources.
 
 macOS/Linux/Git Bash:
 
 ```bash
-scripts/bootstrap-template.sh \
+bash scripts/bootstrap-template.sh \
   --app-name "My Android App" \
   --project-slug my-android-app \
   --application-id com.example.myapp
@@ -42,17 +44,16 @@ scripts/bootstrap-template.sh \
 Windows PowerShell:
 
 ```powershell
-./scripts/bootstrap-template.ps1 `
+.\scripts\bootstrap-template.ps1 `
   -AppName "My Android App" `
   -ProjectSlug my-android-app `
   -ApplicationId com.example.myapp
 ```
 
-3. Confirm the old template identity is gone.
+3. Check that the old sample identifiers are gone from the build and source files. This command should return no matches.
 
 ```bash
-rg 'com[.]example[.]template|Android[ ]App[ ]Template|android[-]app[-]template' \
-  --glob '!scripts/bootstrap-template.*'
+rg 'com[.]example[.]template|Android[ ]App[ ]Template|android[-]app[-]template' app core feature settings.gradle.kts -g '!**/build/**'
 ```
 
 4. Open the root directory in Android Studio, allow Gradle sync to finish, and run the `app` configuration.
@@ -63,7 +64,7 @@ rg 'com[.]example[.]template|Android[ ]App[ ]Template|android[-]app[-]template' 
 ./gradlew :app:assembleRelease
 ```
 
-On Windows, use `gradlew.bat` instead of `./gradlew`.
+In Windows PowerShell, run the same checks with `.\gradlew.bat verify :app:assembleRelease`.
 
 ## Everyday commands
 
@@ -83,7 +84,7 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 
 # Device tests
 ./gradlew :app:connectedDebugAndroidTest
-./gradlew pixel2Api35DebugAndroidTest
+./gradlew :app:pixel2Api35DebugAndroidTest
 
 # Formatting (write mode)
 ./gradlew ktlintFormat
@@ -114,6 +115,7 @@ See [`docs/testing.md`](docs/testing.md) for what each layer proves and when a r
 |-- CLAUDE.md                      # Claude entry point
 |-- GEMINI.md                      # Gemini entry point
 |-- MISTRAL.md                     # Mistral entry point
+|-- .github/copilot-instructions.md # Copilot entry point
 `-- PROMPT-INIT.md                 # Prompt for starting a new product
 ```
 
@@ -141,7 +143,7 @@ Static checks add Android Lint, detekt, and ktlint. Kover produces HTML/XML cove
 
 ## Multi-model development
 
-Every model reads the same canonical [`docs/ai-instructions.md`](docs/ai-instructions.md). Model-named files are deliberately short pointers so rules remain consistent. [`docs/work-items.md`](docs/work-items.md) requires one Task/Bug, branch, and sibling worktree per active assistant.
+Each assistant starts with its entry file and follows the shared [development rules](docs/ai-instructions.md). The [work item guide](docs/work-items.md) explains how to assign a task and give each active assistant its own branch and sibling worktree.
 
 Recommended GitHub labels:
 

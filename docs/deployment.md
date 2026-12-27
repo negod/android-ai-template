@@ -9,7 +9,12 @@ The template produces debug and unsigned release APKs. It deliberately ships wit
 ./gradlew :app:assembleRelease
 ```
 
-Artifacts are written under `app/build/outputs/apk`. For Play distribution, configure an Android App Bundle and run `./gradlew :app:bundleRelease`.
+In PowerShell, run `.\gradlew.bat :app:assembleDebug :app:assembleRelease`.
+
+- `app/build/outputs/apk/debug/app-debug.apk` uses the debug key and the `.debug` application ID suffix.
+- `app/build/outputs/apk/release/app-release-unsigned.apk` uses the base application ID, R8 minification and resource shrinking.
+
+For Play distribution, configure release signing and run `./gradlew :app:bundleRelease`.
 
 ## Signing
 

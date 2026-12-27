@@ -10,7 +10,7 @@
 | `Device tests` | Compose instrumentation test on an API 35 build-managed emulator |
 | `Dependency review` | New vulnerable or incompatible dependencies on pull requests |
 
-The jobs use JDK 17 and the checked-in Gradle wrapper. Test reports, lint output, coverage, and APKs are uploaded as artifacts where useful.
+The Gradle jobs use JDK 17 and the checked-in wrapper. Download `static-analysis-reports`, `unit-test-reports`, `apks` and `device-test-reports` from the workflow run. The device job enables KVM and runs the same [managed device test](testing.md) used locally.
 
 Protect `main` with `Static analysis`, `Unit tests`, `Build`, and `Device tests`. Require conversation resolution. Keep the workflow job names stable or update the ruleset in the same change.
 

@@ -20,7 +20,7 @@ Before starting:
 1. Read the issue, parent, dependencies, acceptance criteria, and existing claim comments.
 2. Check that nobody else owns it.
 3. Comment with the model/agent name, branch, and worktree when an issue exists.
-4. Create a sibling worktree from current `origin/main`; never switch the stable main checkout.
+4. Create a sibling worktree from current `origin/main`. For follow-up changes to an active task, return to its existing worktree.
 
 Example:
 
@@ -37,6 +37,7 @@ Before editing inside the new worktree, run:
 ```bash
 git status --short
 git branch --show-current
+git worktree list
 ```
 
 Commit subjects for issue work include the issue number, for example `Refs #123: add offline repository`. Stage explicit paths, not `git add -A`, when unrelated files could exist.
@@ -95,7 +96,7 @@ Do not fix unrelated discoveries in passing unless they are tiny and block the a
 
 - Observable acceptance criteria are met.
 - Domain, data, ViewModel, UI, and device tests are added at the appropriate layers.
-- `./gradlew testAll staticAnalysis koverVerify` passes.
+- `./gradlew verify` passes for Android changes. For documentation-only changes, check links, commands and configuration references against the checkout.
 - Relevant debug and release builds pass.
 - Instrumented tests run when Android integration or critical UI changed.
 - Accessibility, dark theme, font scale, and relevant form factors are checked for UI work.

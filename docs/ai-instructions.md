@@ -16,7 +16,7 @@ Read-only inspection is allowed in the main checkout. See [`work-items.md`](work
 
 ## Project baseline
 
-This repository is a native Android template using Kotlin, Jetpack Compose, Gradle Kotlin DSL, Android Gradle Plugin 9, built-in Kotlin for Android modules, and Java 17 bytecode. The checked-in sample must remain buildable before and after the bootstrap script is run.
+The `android-ai-template` project uses Kotlin, Jetpack Compose, Gradle Kotlin DSL, Android Gradle Plugin 9.4 and Java 17 bytecode. The app supports API 26 and later and targets API 37. Keep the sample buildable before and after bootstrapping. In a derived app, use the identity in `settings.gradle.kts`, `app/build.gradle.kts` and `app/src/main/res/values/strings.xml`.
 
 The baseline modules are:
 
@@ -75,7 +75,7 @@ Run the narrowest relevant test while iterating, then the required verification 
 ./gradlew :app:assembleDebug :app:assembleRelease
 ```
 
-Run `./gradlew pixel2Api35DebugAndroidTest` when Android integration or UI behavior changed. On Windows use `gradlew.bat`.
+Run `./gradlew :app:pixel2Api35DebugAndroidTest` when Android integration or UI behavior changed. In PowerShell use `.\gradlew.bat`. See the [device test instructions](testing.md) for emulator setup.
 
 ## Security and privacy
 
